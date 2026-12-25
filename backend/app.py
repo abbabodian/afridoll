@@ -606,9 +606,15 @@ def create_app():
     def health():
         return jsonify({"status": "ok", "brand": "AfriDoll"})
 
-    # Crée les tables au démarrage si elles n'existent pas (utile avec Gunicorn en prod).
+    # Crée les tables au démarrage et remplit le catalogue si la base est vide
+    # (utile en production : pas besoin d'accès au terminal pour lancer seed.py).
     with app.app_context():
         db.create_all()
+        try:
+            from seed import seed_if_empty
+            seed_if_empty()
+        except Exception as e:
+            print(f"[startup] seed_if_empty ignoré : {e}")
 
     return app
 

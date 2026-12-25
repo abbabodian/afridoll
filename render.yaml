@@ -1,3 +1,5 @@
+# Blueprint Render — déploie le backend Flask + une base PostgreSQL gratuite.
+# Sur render.com : New + → Blueprint → connecte ton repo GitHub → Apply.
 services:
   - type: web
     name: afridoll-api
@@ -9,17 +11,17 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: SECRET_KEY
-        generateValue: true
+        generateValue: true          # Render génère une clé sécurisée
       - key: DATABASE_URL
-        sync: false
+        sync: false                  # URL de ta base PostgreSQL existante (à coller dans Render)
       - key: ADMIN_EMAIL
         value: Afridollhair@gmail.com
       - key: ADMIN_PASSWORD
-        sync: false
+        sync: false                  # à saisir dans le dashboard Render
       - key: SITE_URL
-        sync: false
+        sync: false                  # URL Vercel du site (ex: https://afridoll.vercel.app)
       - key: API_URL
-        sync: false
+        sync: false                  # URL Render de l'API (ex: https://afridoll-api.onrender.com)
       - key: PAYDUNYA_MODE
         value: test
       - key: PAYDUNYA_MASTER_KEY
@@ -30,3 +32,6 @@ services:
         sync: false
       - key: PAYDUNYA_PUBLIC_KEY
         sync: false
+
+# Pas de bloc "databases" : on réutilise une base PostgreSQL déjà existante,
+# dont l'URL est fournie manuellement via la variable DATABASE_URL ci-dessus.
