@@ -22,7 +22,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from config import Config
 from models import (
     db, Category, Product, Review, PromoCode,
-    Order, OrderItem, ContactMessage, Admin,
+    Order, OrderItem, ContactMessage, Admin, Subscriber,
 )
 import payments
 
@@ -443,6 +443,21 @@ def create_app():
         return jsonify({"success": True, "message": "Message envoyé avec succès"}), 201
 
     # ------------------------------------------------------------------ #
+    #  Newsletter                                                        #
+    # ------------------------------------------------------------------ #
+    @app.route("/api/newsletter", methods=["POST"])
+    def newsletter():
+        data = request.get_json() or {}
+        email = (data.get("email") or "").strip().lower()
+        if "@" not in email or "." not in email:
+            return jsonify({"error": "E-mail invalide"}), 400
+        if Subscriber.query.filter_by(email=email).first():
+            return jsonify({"success": True, "message": "Déjà inscrit"})  # on ne révèle rien
+        db.session.add(Subscriber(email=email))
+        db.session.commit()
+        return jsonify({"success": True, "message": "Inscription réussie"}), 201
+
+    # ------------------------------------------------------------------ #
     #  Authentification admin                                            #
     # ------------------------------------------------------------------ #
     @app.route("/api/admin/login", methods=["POST"])
@@ -466,6 +481,7 @@ def create_app():
             "products_count": Product.query.count(),
             "low_stock": [p.to_dict() for p in Product.query.filter(Product.stock < 3).all()],
             "messages_unread": ContactMessage.query.filter_by(read=False).count(),
+            "subscribers_count": Subscriber.query.count(),
         })
 
     # --- Gestion des commandes ---
@@ -601,6 +617,12 @@ def create_app():
     def admin_messages():
         msgs = ContactMessage.query.order_by(ContactMessage.created_at.desc()).all()
         return jsonify([m.to_dict() for m in msgs])
+
+    @app.route("/api/admin/subscribers")
+    @admin_required
+    def admin_subscribers():
+        subs = Subscriber.query.order_by(Subscriber.created_at.desc()).all()
+        return jsonify([s.to_dict() for s in subs])
 
     @app.route("/api/health")
     def health():

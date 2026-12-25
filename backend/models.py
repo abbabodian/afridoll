@@ -265,3 +265,18 @@ class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(160), unique=True, nullable=False)
     password_hash = db.Column(db.String(300), nullable=False)
+
+
+class Subscriber(db.Model):
+    """Abonné à la newsletter."""
+    __tablename__ = "subscribers"
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(160), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "email": self.email,
+            "date": self.created_at.strftime("%d/%m/%Y %H:%M"),
+        }

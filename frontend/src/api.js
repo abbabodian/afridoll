@@ -40,6 +40,7 @@ export const api = {
   paymentStatus: (reference) => request(`/payments/status/${reference}`),
   trackOrder: (ref) => request(`/orders/${ref}`),
   contact: (body) => request('/contact', { method: 'POST', body: JSON.stringify(body) }),
+  subscribe: (email) => request('/newsletter', { method: 'POST', body: JSON.stringify({ email }) }),
 
   // --- Admin ---
   adminLogin: (body) =>
@@ -73,6 +74,7 @@ export const api = {
   adminReviews: (token) => request('/admin/reviews', { headers: auth(token) }),
   adminDeleteReview: (token, id) =>
     request(`/admin/reviews/${id}`, { method: 'DELETE', headers: auth(token) }),
+  adminSubscribers: (token) => request('/admin/subscribers', { headers: auth(token) }),
 };
 
 const auth = (token) => ({ Authorization: `Bearer ${token}` });

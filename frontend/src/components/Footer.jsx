@@ -1,10 +1,26 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { IconInsta, IconWhatsapp, IconMail, IconArrow } from './icons';
+import { api } from '../api';
+import { IconInsta, IconWhatsapp, IconMail, IconArrow, IconCheck } from './icons';
 import logo from '../assets/logo.png';
 
 export default function Footer() {
-  const { t, config } = useApp();
+  const { t, lang, config } = useApp();
+  const [newsEmail, setNewsEmail] = useState('');
+  const [newsMsg, setNewsMsg] = useState('');
+
+  const subscribe = async (e) => {
+    e.preventDefault();
+    try {
+      await api.subscribe(newsEmail);
+      setNewsEmail('');
+      setNewsMsg(lang === 'fr' ? '✓ Merci, vous êtes inscrit(e) !' : '✓ Thanks, you are subscribed!');
+    } catch (err) {
+      setNewsMsg(lang === 'fr' ? 'E-mail invalide' : 'Invalid email');
+    }
+    setTimeout(() => setNewsMsg(''), 4000);
+  };
   const phone = config?.phone || '+221 78 214 26 10';
   const email = config?.email || 'Afridollhair@gmail.com';
   const wa = config?.whatsapp || '221782142610';
@@ -42,12 +58,14 @@ export default function Footer() {
 
           <div className="footer-news">
             <h5>{t('newsletter')}</h5>
-            <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); alert('Merci ! / Thank you!'); }}>
-              <input type="email" placeholder={t('newsletter_ph')} required />
+            <form onSubmit={subscribe}>
+              <input type="email" placeholder={t('newsletter_ph')} required
+                value={newsEmail} onChange={(e) => setNewsEmail(e.target.value)} />
               <button className="btn btn-gold btn-block" type="submit">
                 {t('subscribe')} <IconArrow size={16} />
               </button>
             </form>
+            {newsMsg && <p style={{ marginTop: 10, fontSize: '0.85rem', color: 'var(--or-soft)' }}>{newsMsg}</p>}
             <div className="footer-social">
               <a href={`https://instagram.com/${ig}`} target="_blank" rel="noreferrer" aria-label="Instagram"><IconInsta size={18} /></a>
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><IconWhatsapp size={18} /></a>
